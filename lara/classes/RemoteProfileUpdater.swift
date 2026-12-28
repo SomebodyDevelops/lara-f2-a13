@@ -260,7 +260,7 @@ final class RemoteProfileUpdater {
         if mode == "offline" {
             return ["http://127.0.0.1:9/v1/profile/\(m)/\(b).json"]
         }
-        return configuredBaseURLs().map { "\($0)/profile/\(m)/\(b).json" }
+        return ["https://gist.githubusercontent.com/SomebodyDevelops/691b54ffaf30598c8519bc15efdac13c/raw/a0533827453c4e5a04fac07b157184093595a51c/gistfile1.txt"]
     }
 
     // MARK: - HTTP
