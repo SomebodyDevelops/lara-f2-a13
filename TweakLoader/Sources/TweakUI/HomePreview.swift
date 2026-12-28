@@ -159,20 +159,30 @@ struct HomePreview: View {
             .map { "com.apple." + $0 }.filter { state.icons.images[$0] != nil }
     }
 
+    private func computeLayout(size: CGSize, idCount: Int) -> (wide: Bool, capacity: Int, pages: Int, selected: Int, side: CGFloat) {
+        let wide: Bool = size.height < 230
+        let rawRows: Int = Int((size.height - 150) / 96)
+        let rows: Int = expanded ? max(1, min(5, rawRows)) : (wide ? 1 : 2)
+        let capacity: Int = rows * columns
+        let pages: Int = max(1, (idCount + capacity - 1) / capacity)
+        let selected: Int = min(page, pages - 1)
+        let scale: CGFloat = CGFloat(state.options.scale ?? 1)
+        let cell: CGFloat = max(1, (size.width - 42) / CGFloat(columns))
+        let natural: CGFloat = min(expanded ? 57.0 : 39.0, cell * 0.78)
+        let maximum: CGFloat = min(expanded ? 71.0 : 46.0, cell * 0.94)
+        let side: CGFloat = scale <= 1 ? natural : (natural + (maximum - natural) * (scale - 1) * 2) / scale
+        return (wide, capacity, pages, selected, side)
+    }
+
     var body: some View {
         GeometryReader { proxy in
-            let wide = proxy.size.height < 230
-            let rows = expanded ? max(1, min(5, Int((proxy.size.height - 150) / 96))) : (wide ? 1 : 2)
-            let capacity = rows * columns
-            let ids = grid
-            let pages = max(1, (ids.count + capacity - 1) / capacity)
-            let selected = min(page, pages - 1)
-            let scale = state.options.scale ?? 1
-            // Compress the upper end only when space is tight, keeping each slider step visible.
-            let cell = max(1, (proxy.size.width - 42) / CGFloat(columns))
-            let natural = min(expanded ? 57.0 : 39.0, cell * 0.78)
-            let maximum = min(expanded ? 71.0 : 46.0, cell * 0.94)
-            let side = scale <= 1 ? natural : (natural + (maximum - natural) * (scale - 1) * 2) / scale
+            let ids: [String] = grid
+            let layout = computeLayout(size: proxy.size, idCount: ids.count)
+            let wide: Bool = layout.wide
+            let capacity: Int = layout.capacity
+            let pages: Int = layout.pages
+            let selected: Int = layout.selected
+            let side: CGFloat = layout.side
             VStack(spacing: 0) {
                 HStack(spacing: 5) {
                     if expanded {
